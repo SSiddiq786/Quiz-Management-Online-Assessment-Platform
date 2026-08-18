@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quiz Platform</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f7fb;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 50px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            text-align: center;
+        }
+
+        /* Main Heading */
+        .title {
+            display: inline-block;
+            background: #1e293b;
+            color: white;
+            padding: 15px 35px;
+            border-radius: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.12);
+        }
+
+        .title:hover {
+            background: #334155;
+            transform: translateY(-2px);
+        }
+
+        /* Main vertical line */
+        .main-line {
+            width: 2px;
+            height: 40px;
+            background: #64748b;
+            margin: 0 auto;
+        }
+
+        /* Admin / Student */
+        .main-options {
+            display: none;
+            justify-content: center;
+            gap: 180px;
+            position: relative;
+        }
+
+        .main-options::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 25%;
+            right: 25%;
+            height: 2px;
+            background: #64748b;
+        }
+
+        .main-option {
+            position: relative;
+            padding-top: 30px;
+        }
+
+        .main-option::before {
+            content: "";
+            position: absolute;
+            width: 2px;
+            height: 30px;
+            background: #64748b;
+            top: 0;
+            left: 50%;
+        }
+
+        /* Clickable nodes */
+        .node {
+            display: inline-block;
+            background: white;
+            border: 2px solid #cbd5e1;
+            color: #1e293b;
+            padding: 11px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.25s ease;
+            min-width: 120px;
+        }
+
+        .node:hover {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        .node.active {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        /* Branch containers */
+        .branch {
+            display: none;
+            margin-top: 35px;
+            position: relative;
+        }
+
+        .branch.show {
+            display: block;
+        }
+
+        /* First-level branch */
+        .level-one {
+            display: flex;
+            justify-content: center;
+            gap: 180px;
+            position: relative;
+        }
+
+        .level-one::before {
+            content: "";
+            position: absolute;
+            top: -20px;
+            left: 25%;
+            right: 25%;
+            height: 2px;
+            background: #94a3b8;
+        }
+
+        .level-one-item {
+            position: relative;
+        }
+
+        .level-one-item::before {
+            content: "";
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            height: 20px;
+            width: 2px;
+            background: #94a3b8;
+        }
+
+        /* Child branch */
+        .children {
+            display: none;
+            margin-top: 25px;
+            position: relative;
+        }
+
+        .children.show {
+            display: block;
+        }
+
+        .children .child {
+            position: relative;
+            margin-top: 25px;
+        }
+
+        .children .child::before {
+            content: "";
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            width: 2px;
+            height: 25px;
+            background: #94a3b8;
+        }
+
+        /* Nested children */
+        .nested {
+            display: none;
+            margin-top: 25px;
+        }
+
+        .nested.show {
+            display: block;
+        }
+
+        /* Admin and student separate areas */
+        .role-content {
+            margin-top: 45px;
+        }
+
+        .role-content h2 {
+            margin-bottom: 25px;
+            color: #334155;
+            font-size: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+
+            body {
+                padding: 30px 10px;
+            }
+
+            .main-options {
+                gap: 60px;
+            }
+
+            .level-one {
+                gap: 60px;
+            }
+
+            .main-options::before,
+            .level-one::before {
+                left: 15%;
+                right: 15%;
+            }
+
+            .node {
+                padding: 9px 15px;
+                min-width: 100px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 500px) {
+
+            .main-options {
+                flex-direction: column;
+                gap: 30px;
+            }
+
+            .main-options::before {
+                display: none;
+            }
+
+            .main-option::before {
+                display: none;
+            }
+
+            .level-one {
+                flex-direction: column;
+                gap: 30px;
+            }
+
+            .level-one::before {
+                display: none;
+            }
+
+            .level-one-item::before {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- QUIZ PLATFORM -->
+    <div class="title" onclick="togglePlatform()">
+        QUIZ PLATFORM
+    </div>
+
+    <div class="main-line"></div>
+
+    <!-- ADMIN / STUDENT -->
+    <div class="main-options" id="mainOptions">
+
+        <!-- ADMIN -->
+        <div class="main-option">
+            <div class="node" onclick="showRole('admin', this)">
+                ADMIN
+            </div>
+        </div>
+
+        <!-- STUDENT -->
+        <div class="main-option">
+            <div class="node" onclick="showRole('student', this)">
+                STUDENT
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ADMIN CONTENT -->
+    <div class="branch" id="adminBranch">
+
+        <div class="role-content">
+
+            <h2>ADMIN OPTIONS</h2>
+
+            <div class="level-one">
+
+                <!-- ADMIN DASHBOARD -->
+                <div class="level-one-item">
+
+                    <div class="node"
+                         onclick="toggleChildren('adminDashboard', this)">
+                        Dashboard
+                    </div>
+
+                    <div class="children" id="adminDashboard">
+
+                        <div class="child">
+
+                            <div class="node"
+                                 onclick="toggleNested('adminQuizzes', this)">
+                                Quizzes
+                            </div>
+
+                            <div class="nested" id="adminQuizzes">
+
+                                <div class="child">
+
+                                    <div class="node"
+                                         onclick="toggleNested('adminQuestions', this)">
+                                        Questions
+                                    </div>
+
+                                    <div class="nested" id="adminQuestions">
+
+                                        <div class="child">
+
+                                            <div class="node">
+                                                Results
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ADMIN USERS -->
+                <div class="level-one-item">
+
+                    <div class="node"
+                         onclick="toggleChildren('adminUsers', this)">
+                        Users
+                    </div>
+
+                    <div class="children" id="adminUsers">
+
+                        <div class="child">
+
+                            <div class="node"
+                                 onclick="toggleNested('adminCategories', this)">
+                                Categories
+                            </div>
+
+                            <div class="nested" id="adminCategories">
+
+                                <div class="child">
+
+                                    <div class="node">
+                                        Analytics
+                                    </div>
+
+                                </div>
+
+                                <div class="child">
+
+                                    <div class="node">
+                                        Leaderboard
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- STUDENT CONTENT -->
+    <div class="branch" id="studentBranch">
+
+        <div class="role-content">
+
+            <h2>STUDENT OPTIONS</h2>
+
+            <div class="level-one">
+
+                <!-- STUDENT DASHBOARD -->
+                <div class="level-one-item">
+
+                    <div class="node"
+                         onclick="toggleChildren('studentDashboard', this)">
+                        Dashboard
+                    </div>
+
+                    <div class="children" id="studentDashboard">
+
+                        <div class="child">
+
+                            <div class="node"
+                                 onclick="toggleNested('studentHistory', this)">
+                                History
+                            </div>
+
+                            <div class="nested" id="studentHistory">
+
+                                <div class="child">
+
+                                    <div class="node"
+                                         onclick="toggleNested('studentPerformance', this)">
+                                        Performance
+                                    </div>
+
+                                    <div class="nested" id="studentPerformance">
+
+                                        <div class="child">
+
+                                            <div class="node">
+                                                Leaderboard
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- QUIZ LISTING -->
+                <div class="level-one-item">
+
+                    <div class="node"
+                         onclick="toggleChildren('quizListing', this)">
+                        Quiz Listing
+                    </div>
+
+                    <div class="children" id="quizListing">
+
+                        <div class="child">
+
+                            <div class="node"
+                                 onclick="toggleNested('quizDetails', this)">
+                                Quiz Details
+                            </div>
+
+                            <div class="nested" id="quizDetails">
+
+                                <div class="child">
+
+                                    <div class="node"
+                                         onclick="toggleNested('quizAttempt', this)">
+                                        Quiz Attempt
+                                    </div>
+
+                                    <div class="nested" id="quizAttempt">
+
+                                        <div class="child">
+
+                                            <div class="node">
+                                                Result
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    /* QUIZ PLATFORM */
+    function togglePlatform() {
+
+        const mainOptions = document.getElementById("mainOptions");
+
+        if (mainOptions.style.display === "flex") {
+            mainOptions.style.display = "none";
+
+            document.getElementById("adminBranch").classList.remove("show");
+            document.getElementById("studentBranch").classList.remove("show");
+
+        } else {
+            mainOptions.style.display = "flex";
+        }
+    }
+
+
+    /* ADMIN / STUDENT */
+    function showRole(role, element) {
+
+        const adminBranch = document.getElementById("adminBranch");
+        const studentBranch = document.getElementById("studentBranch");
+
+        document.querySelectorAll(".main-option .node")
+            .forEach(node => node.classList.remove("active"));
+
+        element.classList.add("active");
+
+        if (role === "admin") {
+
+            adminBranch.classList.add("show");
+            studentBranch.classList.remove("show");
+
+        } else {
+
+            studentBranch.classList.add("show");
+            adminBranch.classList.remove("show");
+
+        }
+    }
+
+
+    /* FIRST LEVEL */
+    function toggleChildren(id, element) {
+
+        const target = document.getElementById(id);
+
+        target.classList.toggle("show");
+
+        element.classList.toggle("active");
+    }
+
+
+    /* NESTED LEVEL */
+    function toggleNested(id, element) {
+
+        const target = document.getElementById(id);
+
+        target.classList.toggle("show");
+
+        element.classList.toggle("active");
+    }
+
+</script>
+
+</body>
+</html>
